@@ -80,6 +80,9 @@ nav button i{font-style:normal;font-size:22px}nav button.on{color:var(--primary)
 /* ============ SOZLAMALAR (shu yerni o'zgartirasiz) ============ */
 const SHOP_NAME = "Texmakon";
 
+// Buyurtmalar yuboriladigan xabarchi manzili (Cloudflare Worker). Keyingi qadamda to'ldiramiz.
+const ORDER_URL = "https://texmakon-orders.islombekoktamov900.workers.dev";
+
 // Mahsulotlar ro'yxati. Keyinchalik haqiqiy mahsulotlar bilan almashtiramiz.
 // img: rasm havolasi (bo'sh qoldirsangiz emoji ko'rinadi)
 const PRODUCTS = [
@@ -234,7 +237,7 @@ function openCart(){
     <button class="btn" onclick="checkout()">Buyurtma berish</button>`);
 }
 
-function checkout(){
+async function checkout(){
   if(!profile.name || !profile.phone || !profile.address){
     closeSheet(); go("profile"); toast("Avval ism, telefon va manzilni kiriting"); return;
   }
@@ -248,9 +251,22 @@ function checkout(){
   };
   orders.unshift(order); save("tx_orders",orders);
   cart = {}; saveCart();
-  // KEYINGI QADAM: shu yerda buyurtma Supabase'ga va sizning Telegram'ingizga yuboriladi.
+
+  // Buyurtmani do'kon egasining Telegram'iga yuborish
+  let sent = false;
+  if (ORDER_URL && tg?.initData) {
+    try {
+      const r = await fetch(ORDER_URL, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ initData: tg.initData, order })
+      });
+      sent = r.ok;
+    } catch {}
+  }
+  const note = sent ? "Tez orada siz bilan bog'lanamiz." : "Buyurtma saqlandi. Agar javob kelmasa, do'kon bilan bog'laning.";
   openSheet(`<div class="empty"><div>✅</div><b style="font-size:20px;color:var(--text)">Buyurtma qabul qilindi!</b>
-    <p>Buyurtma #${order.id}. Tez orada siz bilan bog'lanamiz.</p>
+    <p>Buyurtma #${order.id}. ${note}</p>
     <button class="btn" onclick="closeSheet();go('orders')">Buyurtmalarimga o'tish</button></div>`);
 }
 
