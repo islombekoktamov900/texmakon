@@ -93,6 +93,7 @@ const PRODUCTS = [
   {id:5, name:"Tez zaryadlovchi 65W",        cat:"Zaryadlovchi va powerbank", price:79000,  old:0,      emoji:"🔌", img:"", desc:"USB-C, telefon va noutbuk uchun, tez zaryadlash."},
   {id:6, name:"Powerbank 20000 mAh",         cat:"Zaryadlovchi va powerbank", price:199000, old:0,      emoji:"🔋", img:"", desc:"Ikki portli, tez zaryadlash, LED indikator."},
   {id:7, name:"Simli quloqchin",             cat:"Quloqchinlar", price:35000,  old:0,      emoji:"🎵", img:"", desc:"Mikrofonli, 3.5 mm, qulay va yengil."},
+  {id:9, name:"iPhone USB-C kabel 60W (1 m)", cat:"USB kabellar", price:119000, old:0, emoji:"🔌", img:"photo_2026-05-14_13-03-38.jpg", desc:"Yuqori sifatli USB-C – USB-C kabel. 60W tez zaryadlash, uzunligi 1 metr, mustahkam to'qilgan qoplama. USB-C portli qurilmalar uchun (iPhone 15 va yangilari, iPad, MacBook)."},
   {id:8, name:"Noutbuk sichqonchasi",        cat:"Kompyuter aksessuarlari", price:55000,  old:70000,  emoji:"🖱️", img:"", desc:"Simsiz, jim bosiladigan tugmalar."}
 ];
 
@@ -104,8 +105,9 @@ const CATEGORIES = [
   {name:"Quloqchinlar",              emoji:"🎧", hot:true},
   {name:"Kalonkalar",                emoji:"🔊", hot:true},
   {name:"Smart soat",                emoji:"⌚", hot:true},
+  {name:"USB kabellar",              emoji:"🔌", hot:true},
   {name:"Telefon aksessuarlari",     emoji:"📱"},
-  {name:"Zaryadlovchi va powerbank", emoji:"🔌"},
+  {name:"Zaryadlovchi va powerbank", emoji:"🔋"},
   {name:"Kompyuter aksessuarlari",   emoji:"💻"},
   {name:"Maishiy texnika",           emoji:"🏠"},
   {name:"Avtotovarlar",              emoji:"🚗"},
@@ -138,7 +140,7 @@ const cartTotal = () => Object.entries(cart).reduce((s,[id,n])=>s+byId(+id).pric
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),1600); }
 function saveCart(){ save("tx_cart",cart); const c=cartCount(), b=$("#cartCount"); b.textContent=c; b.style.display=c?"block":"none"; }
 
-function pic(p, cls="img"){ return `<div class="${cls}">${p.img?`<img src="${p.img}" style="max-width:100%;max-height:100%;border-radius:10px">`:p.emoji}</div>`; }
+function pic(p, cls="img"){ return `<div class="${cls}">${p.img?`<img src="${p.img}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px">`:p.emoji}</div>`; }
 
 function card(p){
   const disc = p.old ? Math.round((1-p.price/p.old)*100) : 0;
