@@ -85,16 +85,12 @@ const ORDER_URL = "https://texmakon-orders.islombekoktamov900.workers.dev";
 
 // Mahsulotlar ro'yxati. Keyinchalik haqiqiy mahsulotlar bilan almashtiramiz.
 // img: rasm havolasi (bo'sh qoldirsangiz emoji ko'rinadi)
-const PRODUCTS = [
-  {id:1, name:"Simsiz quloqchin TWS",        cat:"Quloqchinlar", price:129000, old:159000, emoji:"🎧", img:"", desc:"Bluetooth 5.3, shovqinni kamaytirish, 24 soat ish vaqti."},
-  {id:2, name:"Bluetooth kalonka mini",      cat:"Kalonkalar",   price:189000, old:0,      emoji:"🔊", img:"", desc:"Kuchli bas, suvdan himoya, 8 soat ishlaydi."},
-  {id:3, name:"Telefon uchun holder",        cat:"Telefon aksessuarlari", price:45000,  old:59000,  emoji:"📱", img:"", desc:"Stol uchun egiluvchan tutqich, har qanday telefonga mos."},
-  {id:4, name:"Smart soat Pro",              cat:"Smart soat",   price:259000, old:320000, emoji:"⌚", img:"", desc:"Qo'ng'iroqlarga javob, yurak urishi, 7 kun batareya."},
-  {id:5, name:"Tez zaryadlovchi 65W",        cat:"Zaryadlovchi va powerbank", price:79000,  old:0,      emoji:"🔌", img:"", desc:"USB-C, telefon va noutbuk uchun, tez zaryadlash."},
-  {id:6, name:"Powerbank 20000 mAh",         cat:"Zaryadlovchi va powerbank", price:199000, old:0,      emoji:"🔋", img:"", desc:"Ikki portli, tez zaryadlash, LED indikator."},
-  {id:7, name:"Simli quloqchin",             cat:"Quloqchinlar", price:35000,  old:0,      emoji:"🎵", img:"", desc:"Mikrofonli, 3.5 mm, qulay va yengil."},
-  {id:9, name:"iPhone USB-C kabel 60W (1 m)", cat:"USB kabellar", price:119000, old:0, emoji:"🔌", img:"photo_2026-05-14_13-03-38.jpg", desc:"Yuqori sifatli USB-C – USB-C kabel. 60W tez zaryadlash, uzunligi 1 metr, mustahkam to'qilgan qoplama. USB-C portli qurilmalar uchun (iPhone 15 va yangilari, iPad, MacBook)."},
-  {id:8, name:"Noutbuk sichqonchasi",        cat:"Kompyuter aksessuarlari", price:55000,  old:70000,  emoji:"🖱️", img:"", desc:"Simsiz, jim bosiladigan tugmalar."}
+// Google Jadval havolasi (mahsulotlar shu jadvaldan olinadi). Bo'sh bo'lsa, quyidagi zaxira ro'yxat ishlatiladi.
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR9j0APVB1T7wHcYhSTSK468TBn3im7Q8-G4cHzpjBjvME1ikoW_iJpWubFngbAuhfdHM4TsJxLFLkw/pub?gid=424204033&single=true&output=csv";
+
+// Zaxira mahsulotlar (jadval ochilmay qolsa ko'rinadi)
+const FALLBACK = [
+  {id:9, name:"iPhone USB-C kabel 60W (1 m)", cat:"USB kabellar", price:119000, old:0, emoji:"🔌", img:"photo_2026-05-14_13-03-38.jpg", desc:"Yuqori sifatli USB-C – USB-C kabel. 60W tez zaryadlash, uzunligi 1 metr, mustahkam to'qilgan qoplama. USB-C portli qurilmalar uchun (iPhone 15 va yangilari, iPad, MacBook).", order:0}
 ];
 
 // Katalog bo'limlari (emoji bilan). hot:true bo'lsa qalin yoziladi.
@@ -123,6 +119,7 @@ const tgUser = tg?.initDataUnsafe?.user || null;
 const load = (k,d)=>{ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch{ return d } };
 const save = (k,v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)) }catch{} };
 
+let PRODUCTS = load("tx_products", null) || FALLBACK;
 let cart    = load("tx_cart", {});
 let orders  = load("tx_orders", []);
 let profile = load("tx_profile", {
@@ -154,7 +151,7 @@ function card(p){
 
 /* ---------- Bo'limlar ---------- */
 function renderHome(){
-  const news = PRODUCTS.slice(0,4), sale = PRODUCTS.filter(p=>p.old).slice(0,4);
+  const news = PRODUCTS.slice(-4).reverse(), sale = PRODUCTS.filter(p=>p.old).slice(0,4);
   return `
   <input class="search" placeholder="🔍 Mahsulot qidirish" readonly onclick="cat=null;q='';go('catalog');setTimeout(()=>$('#cs')&&$('#cs').focus(),50)">
   <div class="banner"><h2>${SHOP_NAME}</h2><p>Elektronika va trenddagi mahsulotlar. Tez yetkazib berish!</p></div>
@@ -162,7 +159,8 @@ function renderHome(){
   <h3>🆕 Yangi mahsulotlar</h3><div class="grid">${news.map(card).join("")}</div>`;
 }
 
-function inCat(p){ return cat==="Yangi yil chegirmalari" ? !!p.old : cat==="Trenddagi mahsulotlar" ? p.id%2===1 : p.cat===cat; }
+function inCatName(p,n){ return n==="Yangi yil chegirmalari" ? !!p.old : n==="Trenddagi mahsulotlar" ? p.order<8 : p.cat===n; }
+function inCat(p){ return inCatName(p,cat); }
 function gridOf(list, msg){
   return list.length ? `<div class="grid">${list.map(card).join("")}</div>`
     : `<div class="empty"><div>🔎</div>${msg}</div>`;
@@ -176,7 +174,7 @@ function catBody(){
     return `<div class="top"><button class="back" onclick="cat=null;render()">←</button><b>${c?c.emoji:""} ${cat}</b></div>`
       + gridOf(PRODUCTS.filter(inCat), "Bu bo'limda hozircha mahsulot yo'q");
   }
-  return CATEGORIES.map(c=>`
+  return CATEGORIES.filter(c=>PRODUCTS.some(p=>inCatName(p,c.name))).map(c=>`
     <div class="crow" onclick="cat='${c.name.replace(/'/g,"\\'")}';render()">
       <div class="cico">${c.emoji}</div>
       <div class="cname ${c.hot?"hot":""}">${c.name}</div>
@@ -281,7 +279,52 @@ function render(){
   $("#view").innerHTML = {home:renderHome,catalog:renderCatalog,orders:renderOrders,profile:renderProfile}[tab]();
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ if(b.dataset.t==="catalog"){cat=null;q="";} go(b.dataset.t); });
-saveCart(); render();
+
+/* ---------- Google Jadvaldan mahsulotlarni o'qish ---------- */
+function parseCSV(t){
+  const rows=[]; let row=[], f="", q=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++} else q=false } else f+=c }
+    else if(c==='"') q=true;
+    else if(c===","){ row.push(f); f=""; }
+    else if(c==="\n"||c==="\r"){ if(c==="\r"&&t[i+1]==="\n") i++; row.push(f); f=""; rows.push(row); row=[]; }
+    else f+=c;
+  }
+  if(f!==""||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+const emojiOf = c => (CATEGORIES.find(x=>x.name===c)||{}).emoji || "📦";
+function ensureCats(list){
+  list.forEach(p=>{ if(!CATEGORIES.some(c=>c.name===p.cat)) CATEGORIES.push({name:p.cat, emoji:"📦"}); p.emoji = emojiOf(p.cat); });
+}
+function parseSheet(t){
+  const list=[], seen=new Set();
+  parseCSV(t).slice(1).forEach(r=>{
+    const name=(r[0]||"").trim();
+    const price=parseInt((r[2]||"").replace(/\D/g,""))||0;
+    if(!name||!price) return;
+    let h=0; for(const ch of name) h=(h*31+ch.charCodeAt(0))|0;
+    let id=Math.abs(h)||1; while(seen.has(id)) id++; seen.add(id);
+    const old=parseInt((r[3]||"").replace(/\D/g,""))||0;
+    list.push({id, name, cat:(r[1]||"").trim()||"Boshqa", price, old:old>price?old:0, emoji:"📦", img:(r[4]||"").trim(), desc:(r[5]||"").trim(), order:list.length});
+  });
+  return list;
+}
+function pruneCart(){ Object.keys(cart).forEach(id=>{ if(!byId(+id)) delete cart[id]; }); saveCart(); }
+async function loadProducts(){
+  if(!SHEET_URL) return;
+  try{
+    const r = await fetch(SHEET_URL + (SHEET_URL.includes("?")?"&":"?") + "t=" + Date.now());
+    if(!r.ok) return;
+    const list = parseSheet(await r.text());
+    if(!list.length) return;
+    PRODUCTS = list; save("tx_products", list);
+    ensureCats(PRODUCTS); pruneCart(); render();
+  }catch{}
+}
+
+ensureCats(PRODUCTS); pruneCart(); render(); loadProducts();
 </script>
 </body>
 </html>
