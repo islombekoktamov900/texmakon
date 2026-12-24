@@ -53,6 +53,36 @@ nav button i{font-style:normal;font-size:22px}nav button.on{color:var(--primary)
 .cico{width:48px;height:48px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
 .cname{flex:1;font-size:16px}.cname.hot{font-weight:700}
 .chev{color:var(--muted);font-size:24px}
+.arow{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:var(--r);padding:10px;margin-bottom:8px;cursor:pointer}
+.arow .th{width:56px;height:56px;border-radius:10px;background:#eef2ff;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none;overflow:hidden}
+.arow .th img{width:100%;height:100%;object-fit:cover}
+.arow .meta{font-size:12px;color:var(--muted);margin-top:2px}
+.arow.hid{opacity:.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:17px}.stat span{font-size:11px;color:var(--muted)}
+.btn.danger{background:#fee2e2;color:#b91c1c}
+.btn:disabled{background:#cbd2e0;color:#fff}
+.field select{width:100%;padding:13px;border:0;border-radius:12px;background:var(--card);font-size:15px;font-family:inherit;outline:none}
+.photo{display:block;margin-bottom:12px;cursor:pointer}
+.photo .img{height:180px;color:var(--muted);font-size:16px}
+.chk{display:flex;gap:10px;align-items:center;margin:4px 0 14px;font-size:15px}
+.optname{margin:14px 0 8px;font-size:14px;color:var(--muted)}.optname b{color:var(--text)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:2px solid #d8dde8;background:var(--card);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--text);position:relative;overflow:hidden}
+.opt.on{border-color:var(--text);font-weight:600}
+.opt.off{color:#b4bac8}
+.opt.off::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(to top right,transparent calc(50% - 1px),#b4bac8,transparent calc(50% + 1px))}
+.opt.thumb{padding:0;width:62px;height:78px}
+.opt.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vbox{background:var(--card);border-radius:var(--r);padding:12px;margin:4px 0 14px}
+.vbox .hint{font-size:12px;color:var(--muted);margin:2px 0 10px;line-height:1.4}
+.vbox .field input{background:var(--bg)}
+.vrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border-radius:12px;padding:8px;margin-bottom:8px;position:relative}
+.vrow input{width:100%;padding:10px;border:0;border-radius:10px;background:var(--card);font-size:14px;outline:none;font-family:inherit}
+.vrow .x{position:absolute;right:6px;top:-8px;border:0;background:#fee2e2;color:#b91c1c;border-radius:50%;width:24px;height:24px;font-size:13px}
+.optph{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;width:70px;text-align:center;cursor:pointer}
+.optph .oph{width:62px;height:78px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden}
+.optph .oph img{width:100%;height:100%;object-fit:cover}
 .toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:20;opacity:0;transition:.3s;pointer-events:none}
 .toast.show{opacity:1}
 </style>
@@ -82,6 +112,9 @@ const SHOP_NAME = "Texmakon";
 
 // Buyurtmalar yuboriladigan xabarchi manzili (Cloudflare Worker). Keyingi qadamda to'ldiramiz.
 const ORDER_URL = "https://texmakon-orders.islombekoktamov900.workers.dev";
+
+// Admin tugmasi shu Telegram ID egasiga ko'rinadi (haqiqiy tekshiruv serverda bajariladi)
+const ADMIN_IDS = [5308974039];
 
 // Mahsulotlar ro'yxati. Keyinchalik haqiqiy mahsulotlar bilan almashtiramiz.
 // img: rasm havolasi (bo'sh qoldirsangiz emoji ko'rinadi)
@@ -132,20 +165,49 @@ const money = n => n.toLocaleString("ru-RU").replace(/,/g," ") + " so'm";
 const $ = s => document.querySelector(s);
 const byId = id => PRODUCTS.find(p=>p.id===id);
 const cartCount = () => Object.values(cart).reduce((a,b)=>a+b,0);
-const cartTotal = () => Object.entries(cart).reduce((s,[id,n])=>s+byId(+id).price*n,0);
+// Savat kaliti: oddiy mahsulot "12", variantli mahsulot "12:5" (mahsulot:variant)
+function lineOf(key){
+  const [pid, vid] = String(key).split(":");
+  const p = byId(+pid); if(!p) return null;
+  let v = null;
+  if(vid){ v = (p.variants||[]).find(x=>x.id==vid); if(!v) return null; }
+  else if((p.variants||[]).length) return null;
+  const label = v ? [v.o1,v.o2].filter(Boolean).join(", ") : "";
+  return {key:String(key), p, v, price:(v&&v.price)||p.price, name:p.name+(label?" ("+label+")":""), img:(v&&p.o1imgs&&p.o1imgs[v.o1])||mainImg(p), emoji:p.emoji, stock: v?v.stock:p.stock};
+}
+const cartTotal = () => Object.entries(cart).reduce((s,[k,n])=>{ const l=lineOf(k); return s+(l?l.price*n:0); },0);
+const hasVars = p => (p.variants||[]).length>0;
+const vAvail = v => v.stock==null || v.stock>0;
+const vPrice = (p,v) => (v&&v.price)||p.price;
+const valsOf = (p,n) => [...new Set(p.variants.map(v=>v[n]).filter(x=>x!==""))];
+function mainImg(p){ return p.img || (hasVars(p) && Object.values(p.o1imgs||{})[0]) || ""; }
+function priceInfo(p){
+  if(!hasVars(p)) return {price:p.price, from:false};
+  const av = p.variants.filter(vAvail), list = (av.length?av:p.variants).map(v=>vPrice(p,v));
+  const mn = Math.min(...list), mx = Math.max(...list);
+  return {price:mn, from: mn!==mx};
+}
 
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),1600); }
 function saveCart(){ save("tx_cart",cart); const c=cartCount(), b=$("#cartCount"); b.textContent=c; b.style.display=c?"block":"none"; }
 
-function pic(p, cls="img"){ return `<div class="${cls}">${p.img?`<img src="${p.img}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px">`:p.emoji}</div>`; }
+// Rasm manbasi: fayl nomi (GitHub), oddiy havola yoki Google Drive havolasi
+function imgSrc(u){
+  u = (u||"").trim(); if(!u) return "";
+  const m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/) || u.match(/drive\.google\.com\/(?:open|uc)\?[^ ]*?id=([\w-]+)/);
+  return m ? "https://drive.google.com/thumbnail?id="+m[1]+"&sz=w800" : u;
+}
+function pic(p, cls="img"){ const im = mainImg(p); return `<div class="${cls}">${im?`<img src="${imgSrc(im)}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px">`:p.emoji}</div>`; }
 
+const soldOut = p => hasVars(p) ? !p.variants.some(vAvail) : (p.stock!=null && p.stock<=0);
 function card(p){
-  const disc = p.old ? Math.round((1-p.price/p.old)*100) : 0;
+  const pi = priceInfo(p), single = !hasVars(p);
+  const disc = single && p.old ? Math.round((1-p.price/p.old)*100) : 0;
   return `<div class="card">
     ${disc?`<div class="tag">-${disc}%</div>`:""}
     <div onclick="openProduct(${p.id})">${pic(p)}<div class="name">${p.name}</div>
-    <div class="price">${money(p.price)}${p.old?`<span class="old">${money(p.old)}</span>`:""}</div></div>
-    <button class="btn sm" onclick="add(${p.id})">Savatga</button>
+    <div class="price">${pi.from?"dan ":""}${money(pi.price)}${single&&p.old?`<span class="old">${money(p.old)}</span>`:""}</div></div>
+    ${soldOut(p)?`<button class="btn sm" disabled>Mavjud emas</button>`:single?`<button class="btn sm" onclick="add(${p.id})">Savatga</button>`:`<button class="btn sm" onclick="openProduct(${p.id})">Tanlash</button>`}
   </div>`;
 }
 
@@ -207,6 +269,7 @@ function renderProfile(){
   <label class="field"><span>Telefon raqam</span><input id="pPhone" type="tel" placeholder="+998 90 123 45 67" value="${profile.phone||""}"></label>
   <label class="field"><span>Yetkazib berish manzili</span><textarea id="pAddr" rows="3" placeholder="Shahar, ko'cha, uy">${profile.address||""}</textarea></label>
   <button class="btn" onclick="saveProfile()">Saqlash</button>
+  ${isAdmin()?`<button class="btn sec" style="margin-top:12px" onclick="openAdmin()">⚙️ Admin panel</button>`:""}
   <div style="text-align:center;color:var(--muted);font-size:13px;margin-top:18px">Buyurtmalar soni: ${orders.length}</div>`;
 }
 function saveProfile(){
@@ -215,24 +278,66 @@ function saveProfile(){
 }
 
 /* ---------- Mahsulot, savat, buyurtma ---------- */
+let sel = {o1:"", o2:""};
 function openProduct(id){
-  const p = byId(id);
-  openSheet(`<div class="top"><button class="back" onclick="closeSheet()">←</button><b>${p.name}</b></div>
-    ${pic(p).replace('class="img"','class="img" style="height:220px;font-size:100px"')}
-    <div class="price" style="font-size:22px">${money(p.price)}${p.old?`<span class="old">${money(p.old)}</span>`:""}</div>
-    <p style="color:var(--muted);line-height:1.5">${p.desc}</p>
-    <button class="btn" onclick="add(${p.id});closeSheet()">Savatga qo'shish</button>`);
+  const p = byId(id); if(!p) return;
+  if(hasVars(p)){ const f = p.variants.find(vAvail) || p.variants[0]; sel = {o1:f.o1, o2:f.o2}; }
+  renderProduct(id);
 }
-function add(id){ cart[id]=(cart[id]||0)+1; saveCart(); toast("Savatga qo'shildi 🛒"); }
-function chg(id,d){ cart[id]=(cart[id]||0)+d; if(cart[id]<=0) delete cart[id]; saveCart(); openCart(); }
+const curVar = p => p.variants.find(v=>v.o1===sel.o1 && v.o2===sel.o2) || null;
+function pickOpt(id, n, i){
+  const p = byId(id), val = valsOf(p,n)[i], other = n==="o1"?"o2":"o1";
+  sel[n] = val;
+  if(!p.variants.some(v=>v[n]===val && v[other]===sel[other] && vAvail(v))){
+    const alt = p.variants.find(v=>v[n]===val && vAvail(v)) || p.variants.find(v=>v[n]===val);
+    if(alt) sel[other] = alt[other];
+  }
+  renderProduct(id);
+}
+function renderProduct(id){
+  const p = byId(id), hv = hasVars(p), v = hv ? curVar(p) : null;
+  const price = hv ? vPrice(p,v) : p.price;
+  const showOld = p.old && !(v && v.price);
+  const im = hv ? ((p.o1imgs||{})[sel.o1] || mainImg(p)) : mainImg(p);
+  const dead = hv ? (!v || !vAvail(v)) : soldOut(p);
+  let opts = "";
+  if(hv){
+    [["o1",p.o1name||"Variant"],["o2",p.o2name||"Variant"]].forEach(([n,label])=>{
+      const vals = valsOf(p,n); if(!vals.length) return;
+      const other = n==="o1"?"o2":"o1";
+      opts += `<div class="optname">${escA(label)}: <b>${escA(sel[n])}</b></div><div class="opts">` + vals.map((val,i)=>{
+        const ok = p.variants.some(x=>x[n]===val && x[other]===sel[other] && vAvail(x));
+        const th = n==="o1" && (p.o1imgs||{})[val];
+        return `<button class="opt ${val===sel[n]?"on":""} ${ok?"":"off"} ${th?"thumb":""}" title="${escA(val)}" onclick="pickOpt(${id},'${n}',${i})">${th?`<img src="${escA(th)}">`:escA(val)}</button>`;
+      }).join("") + `</div>`;
+    });
+  }
+  openSheet(`<div class="top"><button class="back" onclick="closeSheet()">←</button><b>${p.name}</b></div>
+    <div class="img" style="height:260px;font-size:100px">${im?`<img src="${escA(imgSrc(im))}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px">`:p.emoji}</div>
+    <div class="price" style="font-size:22px">${money(price)}${showOld?`<span class="old">${money(p.old)}</span>`:""}</div>
+    ${opts}
+    <p style="color:var(--muted);line-height:1.5">${p.desc}</p>
+    ${dead?`<button class="btn" disabled>Mavjud emas</button>`:`<button class="btn" onclick="addSel(${id})">Savatga qo'shish</button>`}`);
+}
+function addSel(id){ const p=byId(id); const key = hasVars(p) ? id+":"+curVar(p).id : String(id); add(key); closeSheet(); }
+function add(key){
+  key = String(key); const l = lineOf(key); if(!l) return;
+  if(l.stock!=null && (cart[key]||0)>=l.stock){ toast(l.stock<=0?"Mavjud emas":"Omborda faqat "+l.stock+" dona bor"); return; }
+  cart[key]=(cart[key]||0)+1; saveCart(); toast("Savatga qo'shildi 🛒");
+}
+function chg(key,d){
+  const l = lineOf(key);
+  if(d>0 && l && l.stock!=null && (cart[key]||0)>=l.stock){ toast("Omborda faqat "+l.stock+" dona bor"); return; }
+  cart[key]=(cart[key]||0)+d; if(cart[key]<=0) delete cart[key]; saveCart(); openCart();
+}
 
 function openCart(){
-  const ids = Object.keys(cart);
-  if(!ids.length){ openSheet(`<div class="top"><button class="back" onclick="closeSheet()">←</button><b>Savat</b></div><div class="empty"><div>🛒</div>Savat bo'sh</div>`); return; }
+  const keys = Object.keys(cart).filter(k=>lineOf(k));
+  if(!keys.length){ openSheet(`<div class="top"><button class="back" onclick="closeSheet()">←</button><b>Savat</b></div><div class="empty"><div>🛒</div>Savat bo'sh</div>`); return; }
   openSheet(`<div class="top"><button class="back" onclick="closeSheet()">←</button><b>Savat</b></div>
-    ${ids.map(id=>{const p=byId(+id);return `<div class="row"><div class="e">${p.emoji}</div><div class="grow"><div style="font-size:14px">${p.name}</div>
-      <div class="price">${money(p.price)}</div>
-      <div class="qty"><button onclick="chg(${id},-1)">−</button><b>${cart[id]}</b><button onclick="chg(${id},1)">+</button></div></div></div>`}).join("")}
+    ${keys.map(k=>{const l=lineOf(k);return `<div class="row"><div class="e" style="overflow:hidden">${l.img?`<img src="${escA(imgSrc(l.img))}" style="width:100%;height:100%;object-fit:cover">`:l.emoji}</div><div class="grow"><div style="font-size:14px">${l.name}</div>
+      <div class="price">${money(l.price)}</div>
+      <div class="qty"><button onclick="chg('${k}',-1)">−</button><b>${cart[k]}</b><button onclick="chg('${k}',1)">+</button></div></div></div>`}).join("")}
     <div class="total"><span>Jami</span><span>${money(cartTotal())}</span></div>
     <button class="btn" onclick="checkout()">Buyurtma berish</button>`);
 }
@@ -247,11 +352,8 @@ async function checkout(){
     status: "Yangi",
     total: cartTotal(),
     customer: profile,
-    items: Object.entries(cart).map(([id,n])=>{const p=byId(+id);return {name:p.name,emoji:p.emoji,price:p.price,qty:n}})
+    items: Object.entries(cart).map(([k,n])=>({k,n,l:lineOf(k)})).filter(x=>x.l).map(({l,n})=>({id:l.p.id,vid:l.v?l.v.id:0,name:l.name,emoji:l.emoji,price:l.price,qty:n}))
   };
-  orders.unshift(order); save("tx_orders",orders);
-  cart = {}; saveCart();
-
   // Buyurtmani do'kon egasining Telegram'iga yuborish
   let sent = false;
   if (ORDER_URL && tg?.initData) {
@@ -261,9 +363,14 @@ async function checkout(){
         headers: {"Content-Type":"application/json"},
         body: JSON.stringify({ initData: tg.initData, order })
       });
-      sent = r.ok;
+      const d = await r.json().catch(()=>({}));
+      if (d.error === "variant") { toast('"'+d.name+'" o\'zgargan, qayta tanlang'); loadProducts(); return; }
+      if (d.error === "stock") { toast('"'+d.name+'" yetarli emas (qoldi: '+d.left+')'); loadProducts(); return; }
+      sent = r.ok && d.ok !== false;
     } catch {}
   }
+  orders.unshift(order); save("tx_orders",orders);
+  cart = {}; saveCart();
   const note = sent ? "Tez orada siz bilan bog'lanamiz." : "Buyurtma saqlandi. Agar javob kelmasa, do'kon bilan bog'laning.";
   openSheet(`<div class="empty"><div>✅</div><b style="font-size:20px;color:var(--text)">Buyurtma qabul qilindi!</b>
     <p>Buyurtma #${order.id}. ${note}</p>
@@ -311,17 +418,201 @@ function parseSheet(t){
   });
   return list;
 }
-function pruneCart(){ Object.keys(cart).forEach(id=>{ if(!byId(+id)) delete cart[id]; }); saveCart(); }
+function pruneCart(){ Object.keys(cart).forEach(k=>{ if(!lineOf(k)) delete cart[k]; }); saveCart(); }
 async function loadProducts(){
-  if(!SHEET_URL) return;
+  let list = null;
   try{
-    const r = await fetch(SHEET_URL + (SHEET_URL.includes("?")?"&":"?") + "t=" + Date.now());
-    if(!r.ok) return;
-    const list = parseSheet(await r.text());
-    if(!list.length) return;
-    PRODUCTS = list; save("tx_products", list);
-    ensureCats(PRODUCTS); pruneCart(); render();
+    const r = await fetch(ORDER_URL + "/products");
+    if(r.ok){ const d = await r.json(); if(d.ok && d.products.length) list = d.products.map((p,i)=>({...p, emoji:"📦", order:i})); }
   }catch{}
+  if(!list && SHEET_URL){
+    try{
+      const r = await fetch(SHEET_URL + (SHEET_URL.includes("?")?"&":"?") + "t=" + Date.now());
+      if(r.ok){ const l = parseSheet(await r.text()); if(l.length) list = l; }
+    }catch{}
+  }
+  if(!list) return;
+  PRODUCTS = list; save("tx_products", list);
+  ensureCats(PRODUCTS); pruneCart(); render();
+}
+
+/* ================= ADMIN PANEL ================= */
+const isAdmin = () => !!(tgUser && ADMIN_IDS.includes(tgUser.id));
+const escA = s => String(s ?? "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const numOf = v => parseInt(String(v||"").replace(/\D/g,""),10) || 0;
+let adminList = [], adminQ = "", pendingImage = null, adminVars = [], adminO1 = {}, adminO1New = {};
+
+async function api(path, body){
+  try{
+    const r = await fetch(ORDER_URL + path, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({initData: tg?.initData || "", ...body})});
+    let d = {}; try{ d = await r.json(); }catch{}
+    if(!r.ok && !d.error) d.error = "http"+r.status;
+    return d;
+  }catch{ return {ok:false, error:"net"}; }
+}
+const apiErr = d => d.error==="auth" ? "Ilovani yopib, qayta oching" : d.error==="forbidden" ? "Sizda ruxsat yo'q" : d.error==="nodb" ? "Baza ulanmagan" : d.error==="net" ? "Internet yo'q" : d.error==="image" ? "Rasm noto'g'ri" : "Xatolik: " + (d.error||"noma'lum");
+const adminTop = t => `<div class="top"><button class="back" onclick="closeSheet()">←</button><b>${t}</b></div>`;
+function ask(msg, yes){ if(tg?.showConfirm) tg.showConfirm(msg, ok=>{ if(ok) yes(); }); else if(confirm(msg)) yes(); }
+
+async function openAdmin(){
+  openSheet(adminTop("⚙️ Admin panel") + `<div class="empty">Yuklanmoqda...</div>`);
+  await refreshAdmin();
+}
+async function refreshAdmin(){
+  const d = await api("/admin", {action:"list"});
+  if(!d.ok){ openSheet(adminTop("⚙️ Admin panel") + `<div class="empty"><div>⚠️</div>${apiErr(d)}</div>`); return false; }
+  adminList = d.products; renderAdmin(); return true;
+}
+function stockLines(p){
+  if(hasVars(p)) return p.variants.filter(v=>v.stock!=null).map(v=>({stock:v.stock, price:vPrice(p,v), cost:p.cost}));
+  return p.stock!=null ? [{stock:p.stock, price:p.price, cost:p.cost}] : [];
+}
+function renderAdmin(){
+  const lines = adminList.flatMap(stockLines);
+  const saleVal = lines.reduce((s,l)=>s+l.price*l.stock,0), costVal = lines.reduce((s,l)=>s+l.cost*l.stock,0);
+  const out = adminList.filter(soldOut).length;
+  openSheet(adminTop("⚙️ Admin panel") + `
+    <div class="stats">
+      <div class="stat"><b>${adminList.length}</b><span>Mahsulot</span></div>
+      <div class="stat"><b>${out}</b><span>Mavjud emas</span></div>
+      <div class="stat"><b>${adminList.filter(p=>p.hidden).length}</b><span>Yashirin</span></div>
+    </div>
+    ${lines.length?`<div class="stat" style="margin-bottom:12px;text-align:left"><span>Ombor sotuv narxida</span><b>${money(saleVal)}</b><span>Xarid narxida: ${money(costVal)} · Ustama: ${money(saleVal-costVal)}</span></div>`:""}
+    <button class="btn" onclick="editProduct(0)">＋ Mahsulot qo'shish</button>
+    <input class="search" style="margin-top:12px" placeholder="🔍 Mahsulot qidirish" value="${escA(adminQ)}" oninput="adminQ=this.value;adminRows()">
+    <div id="adminRows"></div>`);
+  adminRows();
+}
+function adminRows(){
+  const q = adminQ.trim().toLowerCase();
+  const list = adminList.filter(p=>!q || p.name.toLowerCase().includes(q) || (p.cat||"").toLowerCase().includes(q));
+  $("#adminRows").innerHTML = list.length ? list.map(p=>`
+    <div class="arow ${p.hidden?"hid":""}" onclick="editProduct(${p.id})">
+      <div class="th">${mainImg(p)?`<img src="${escA(mainImg(p))}">`:emojiOf(p.cat)}</div>
+      <div class="grow"><div style="font-size:14px">${escA(p.name)}</div>
+        <div class="meta">${p.cat?escA(p.cat)+" · ":""}${hasVars(p)?p.variants.length+" ta variant"+(soldOut(p)?" · Mavjud emas":""):p.stock==null?"qoldiq: cheksiz":p.stock<=0?"Mavjud emas":"qoldiq: "+p.stock+" dona"}${p.hidden?" · yashirin":""}</div></div>
+      <b style="font-size:14px;white-space:nowrap">${priceInfo(p).from?"dan ":""}${money(priceInfo(p).price)}</b>
+    </div>`).join("") : `<div class="empty"><div>📦</div>${adminList.length?"Hech narsa topilmadi":"Hozircha mahsulot yo'q. «＋ Mahsulot qo'shish» ni bosing."}</div>`;
+}
+
+function fileToDataURL(file, max=800){
+  return new Promise((res,rej)=>{
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = ()=>{
+      const k = Math.min(1, max/Math.max(img.width, img.height));
+      const w = Math.round(img.width*k), h = Math.round(img.height*k);
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0,0,w,h); x.drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error("img")); };
+    img.src = url;
+  });
+}
+async function pickPhoto(inp){
+  const f = inp.files && inp.files[0]; if(!f) return;
+  try{
+    pendingImage = await fileToDataURL(f);
+    $("#pvBox").innerHTML = `<img src="${pendingImage}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px">`;
+  }catch{ toast("Rasmni o'qib bo'lmadi"); }
+}
+function catChange(sel){ $("#fCatNew").style.display = sel.value==="__new" ? "block" : "none"; }
+
+function editProduct(id){
+  const p = adminList.find(x=>x.id===id) || {name:"",cat:"",price:"",old:"",cost:"",stock:null,desc:"",img:"",hidden:0,variants:[],o1imgs:{},o1name:"",o2name:""};
+  pendingImage = null; adminO1New = {}; adminO1 = {...(p.o1imgs||{})};
+  adminVars = (p.variants||[]).map(v=>({id:v.id,o1:v.o1,o2:v.o2,price:v.price,stock:v.stock}));
+  const virtual = ["Yangi yil chegirmalari","Trenddagi mahsulotlar"];
+  const cats = [...new Set([...CATEGORIES.map(c=>c.name).filter(n=>!virtual.includes(n)), ...adminList.map(x=>x.cat).filter(Boolean)])];
+  openSheet(`<div class="top"><button class="back" onclick="renderAdmin()">←</button><b>${id?"Tahrirlash":"Yangi mahsulot"}</b></div>
+    <label class="photo"><div class="img" id="pvBox">${p.img?`<img src="${escA(p.img)}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px">`:"📷 Rasm tanlash"}</div>
+      <input id="fPhoto" type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)"></label>
+    <label class="field"><span>Nomi *</span><input id="fName" value="${escA(p.name)}" placeholder="Masalan: USB-C kabel 60W"></label>
+    <label class="field"><span>Bo'lim</span><select id="fCat" onchange="catChange(this)">
+      <option value="">— tanlang —</option>
+      ${cats.map(c=>`<option ${c===p.cat?"selected":""} value="${escA(c)}">${escA(c)}</option>`).join("")}
+      <option value="__new">＋ Yangi bo'lim yaratish</option></select>
+      <input id="fCatNew" style="display:none;margin-top:8px" placeholder="Yangi bo'lim nomi"></label>
+    <label class="field"><span>Sotuv narxi (so'm) *</span><input id="fPrice" inputmode="numeric" value="${p.price||""}" placeholder="119000"></label>
+    <label class="field"><span>Eski narx (chegirma bo'lsa)</span><input id="fOld" inputmode="numeric" value="${p.old||""}" placeholder="bo'sh qoldirsangiz chegirma yo'q"></label>
+    <label class="field"><span>Xarid narxi (faqat sizga ko'rinadi)</span><input id="fCost" inputmode="numeric" value="${p.cost||""}" placeholder="foydani hisoblash uchun"></label>
+    <label class="field"><span>Qoldiq (dona)</span><input id="fStock" inputmode="numeric" value="${p.stock==null?"":p.stock}" placeholder="bo'sh = cheksiz"></label>
+    <div class="vbox">
+      <b>Variantlar</b>
+      <div class="hint">Mahsulot rang, uzunlik, o'lcham yoki model bo'yicha farq qilsa to'ldiring. Bo'sh qoldirsangiz, oddiy mahsulot bo'ladi. Variant bo'lsa, qoldiq va narx har bir variantda alohida yoziladi.</div>
+      <label class="field"><span>1-variant nomi (rasmli bo'lishi mumkin)</span><input id="fO1n" value="${escA(p.o1name||"")}" placeholder="Rang" onchange="renderVars()"></label>
+      <label class="field"><span>2-variant nomi</span><input id="fO2n" value="${escA(p.o2name||"")}" placeholder="Uzunligi yoki Model" onchange="renderVars()"></label>
+      <label class="field"><span>Tez yaratish: 1-variant qiymatlari (vergul bilan)</span><input id="gO1" placeholder="Qora, Oq, Ko'k"></label>
+      <label class="field"><span>Tez yaratish: 2-variant qiymatlari (vergul bilan)</span><input id="gO2" placeholder="1.5 m, 3 m, 5 m"></label>
+      <button class="btn sec" style="margin:0 0 12px" onclick="genVars()">⚡ Variantlarni yaratish</button>
+      <div id="vList"></div>
+      <button class="btn sec" style="margin:0" onclick="addVarRow()">＋ Variant qo'shish</button>
+      <div id="o1imgs"></div>
+    </div>
+    <label class="field"><span>Tavsif</span><textarea id="fDesc" rows="4" placeholder="Mahsulot haqida qisqacha">${escA(p.desc)}</textarea></label>
+    <label class="chk"><input type="checkbox" id="fHidden" ${p.hidden?"checked":""}> Ilovada yashirish</label>
+    <button class="btn" id="fSave" onclick="saveProduct(${id})">Saqlash</button>
+    ${id?`<button class="btn danger" onclick="deleteProduct(${id})">O'chirish</button>`:""}`);
+  renderVars();
+}
+const o1Labels = () => [...new Set(adminVars.map(v=>(v.o1||"").trim()).filter(Boolean))];
+function renderVars(){
+  const n1 = ($("#fO1n")?.value||"").trim() || "1-variant", n2 = ($("#fO2n")?.value||"").trim() || "2-variant";
+  $("#vList").innerHTML = adminVars.map((v,i)=>`<div class="vrow">
+    <input placeholder="${escA(n1)}" value="${escA(v.o1)}" oninput="adminVars[${i}].o1=this.value" onchange="renderO1imgs()">
+    <input placeholder="${escA(n2)}" value="${escA(v.o2)}" oninput="adminVars[${i}].o2=this.value">
+    <input inputmode="numeric" placeholder="Narx (bo'sh = asosiy)" value="${v.price||""}" oninput="adminVars[${i}].price=numOf(this.value)">
+    <input inputmode="numeric" placeholder="Qoldiq (bo'sh = cheksiz)" value="${v.stock==null?"":v.stock}" oninput="adminVars[${i}].stock=this.value.trim()===''?null:numOf(this.value)">
+    <button class="x" onclick="delVar(${i})">✕</button></div>`).join("");
+  renderO1imgs();
+}
+function renderO1imgs(){
+  const labels = o1Labels(), n1 = ($("#fO1n")?.value||"").trim() || "1-variant";
+  $("#o1imgs").innerHTML = labels.length ? `<div class="optname">Rasmlar: har bir «${escA(n1)}» uchun (ixtiyoriy)</div><div class="opts">` +
+    labels.map((l,i)=>`<label class="optph"><div class="oph">${adminO1[l]?`<img src="${escA(adminO1[l])}">`:"📷"}</div><span>${escA(l)}</span><input type="file" accept="image/*" style="display:none" onchange="pickO1(${i},this)"></label>`).join("") + `</div>` : "";
+}
+async function pickO1(i, inp){
+  const f = inp.files && inp.files[0], l = o1Labels()[i]; if(!f || l===undefined) return;
+  try{ const d = await fileToDataURL(f, 700); adminO1New[l] = d; adminO1[l] = d; renderO1imgs(); }
+  catch{ toast("Rasmni o'qib bo'lmadi"); }
+}
+function addVarRow(){ if(adminVars.length>=60){ toast("Eng ko'pi bilan 60 ta variant"); return; } adminVars.push({id:0,o1:"",o2:"",price:0,stock:null}); renderVars(); }
+function delVar(i){ adminVars.splice(i,1); renderVars(); }
+function genVars(){
+  const split = x => $(x).value.split(",").map(t=>t.trim()).filter(Boolean);
+  const a = split("#gO1"), b = split("#gO2");
+  if(!a.length && !b.length){ toast("Qiymatlarni vergul bilan yozing"); return; }
+  (a.length?a:[""]).forEach(x=>(b.length?b:[""]).forEach(y=>{
+    if(adminVars.length<60 && !adminVars.some(v=>v.o1===x && v.o2===y)) adminVars.push({id:0,o1:x,o2:y,price:0,stock:null});
+  }));
+  $("#gO1").value = ""; $("#gO2").value = ""; renderVars();
+}
+async function saveProduct(id){
+  const name = $("#fName").value.trim(), price = numOf($("#fPrice").value);
+  let cat = $("#fCat").value; if(cat==="__new") cat = $("#fCatNew").value.trim();
+  const variants = adminVars.map(v=>({id:v.id||0, o1:(v.o1||"").trim(), o2:(v.o2||"").trim(), price:v.price||0, stock:v.stock})).filter(v=>v.o1||v.o2);
+  let price2 = price;
+  if(price2<=0){ const ps = variants.map(v=>v.price).filter(x=>x>0); if(ps.length) price2 = Math.min(...ps); }
+  if(!name){ toast("Nomini yozing"); return; }
+  if(price2<=0){ toast("Narxini yozing"); return; }
+  const optimgs = {}; o1Labels().forEach(l=>{ if(adminO1New[l]) optimgs[l] = adminO1New[l]; else if(adminO1[l]) optimgs[l] = "keep"; });
+  const stockTxt = $("#fStock").value.trim();
+  const btn = $("#fSave"); btn.disabled = true; btn.textContent = "Saqlanmoqda...";
+  const d = await api("/admin", {action:"save", image: pendingImage, optimgs, product:{
+    id, name, cat, price:price2, old:numOf($("#fOld").value), cost:numOf($("#fCost").value),
+    o1name:$("#fO1n").value.trim(), o2name:$("#fO2n").value.trim(), variants,
+    stock: stockTxt==="" ? null : numOf(stockTxt), desc:$("#fDesc").value.trim(), hidden:$("#fHidden").checked
+  }});
+  if(!d.ok){ toast(apiErr(d)); btn.disabled = false; btn.textContent = "Saqlash"; return; }
+  toast("Saqlandi ✅");
+  await refreshAdmin(); loadProducts();
+}
+function deleteProduct(id){
+  ask("Bu mahsulotni o'chirasizmi?", async ()=>{
+    const d = await api("/admin", {action:"delete", id});
+    if(!d.ok){ toast(apiErr(d)); return; }
+    toast("O'chirildi"); await refreshAdmin(); loadProducts();
+  });
 }
 
 ensureCats(PRODUCTS); pruneCart(); render(); loadProducts();
