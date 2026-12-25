@@ -10,8 +10,10 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
 header{background:var(--card);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;box-shadow:0 1px 6px rgba(0,0,0,.06)}
-.logo{font-weight:800;font-size:22px;letter-spacing:.5px}.logo span{color:var(--primary)}
-.cartbtn{position:relative;background:var(--bg);border:0;border-radius:12px;font-size:20px;padding:8px 12px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;letter-spacing:.5px}.logo span{color:var(--primary)}
+.lt{font-weight:800}.logoimg{height:34px;width:auto;max-width:48px;object-fit:contain;display:block}
+.cartbtn{position:relative;background:var(--bg);border:0;border-radius:14px;width:44px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.cartbtn svg{width:22px;height:22px}
 .badge{position:absolute;top:-4px;right:-4px;background:var(--accent);color:#fff;font-size:11px;border-radius:10px;padding:2px 6px}
 main{padding:14px}
 .search{width:100%;padding:13px 16px;border:0;border-radius:24px;background:var(--card);font-size:15px;margin-bottom:14px;outline:none}
@@ -30,9 +32,12 @@ h3{margin:18px 0 10px;font-size:17px}
 .btn{width:100%;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:600;background:var(--primary);color:#fff;margin-top:8px}
 .btn.sec{background:var(--bg);color:var(--text)}
 .sm{padding:8px;font-size:13px}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;padding:8px 0 14px;box-shadow:0 -2px 10px rgba(0,0,0,.06);z-index:6}
-nav button{flex:1;border:0;background:none;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
-nav button i{font-style:normal;font-size:22px}nav button.on{color:var(--primary);font-weight:600}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.94);-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);display:flex;padding:6px 6px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(15,23,42,.07);z-index:6}
+nav button{flex:1;border:0;background:none;font-size:11px;font-weight:500;letter-spacing:.2px;color:#9aa1b2;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 2px;position:relative;transition:color .2s;font-family:inherit}
+nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+nav button.on{color:var(--primary);font-weight:600}
+nav button.on svg{stroke-width:2;transform:translateY(-1px)}
+nav button.on::before{content:"";position:absolute;top:-7px;left:50%;width:22px;height:3px;margin-left:-11px;border-radius:0 0 4px 4px;background:var(--primary)}
 .sheet{position:fixed;inset:0;background:var(--bg);z-index:10;overflow-y:auto;padding:14px;padding-bottom:30px;display:none}
 .sheet.open{display:block}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}.top b{font-size:18px}
@@ -50,7 +55,7 @@ nav button i{font-style:normal;font-size:22px}nav button.on{color:var(--primary)
 .hero{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:16px}
 .avatar{width:60px;height:60px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
 .crow{display:flex;align-items:center;gap:16px;padding:12px 4px;border-bottom:1px solid rgba(0,0,0,.05);cursor:pointer}
-.cico{width:48px;height:48px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+.cico{width:48px;height:48px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:28px;flex:none;overflow:hidden}.cico img{width:100%;height:100%;object-fit:cover;display:block}
 .cname{flex:1;font-size:16px}.cname.hot{font-weight:700}
 .chev{color:var(--muted);font-size:24px}
 .arow{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:var(--r);padding:10px;margin-bottom:8px;cursor:pointer}
@@ -83,6 +88,28 @@ nav button i{font-style:normal;font-size:22px}nav button.on{color:var(--primary)
 .optph{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;width:70px;text-align:center;cursor:pointer}
 .optph .oph{width:62px;height:78px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden}
 .optph .oph img{width:100%;height:100%;object-fit:cover}
+.bn{position:relative;margin-bottom:16px}
+.bnt{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:var(--r);scrollbar-width:none;aspect-ratio:12/5;background:#e5e9f2}
+.bnt::-webkit-scrollbar{display:none}
+.bnt>div{flex:0 0 100%;scroll-snap-align:start;height:100%}
+.bnt img{width:100%;height:100%;object-fit:cover;display:block}
+.bdots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.bdots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.6);transition:.25s}
+.bdots i.on{width:16px;background:#fff}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:var(--r);background:#fff;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal>div{flex:0 0 100%;scroll-snap-align:center;height:300px;display:flex;align-items:center;justify-content:center}
+.gal img{max-width:100%;max-height:100%;object-fit:contain}
+.dots{display:flex;justify-content:center;gap:6px;margin:10px 0 2px}
+.dots i{width:6px;height:6px;border-radius:3px;background:#cfd5e2;transition:.25s}
+.dots i.on{width:16px;background:var(--primary)}
+.pslots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.pslot{position:relative;aspect-ratio:1;background:var(--card);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:12px;color:var(--muted);text-align:center;cursor:pointer;padding:4px}
+.pslot img{width:100%;height:100%;object-fit:contain}
+.pslot .x{position:absolute;top:4px;right:4px;border:0;background:#fee2e2;color:#b91c1c;border-radius:50%;width:22px;height:22px;font-size:12px;padding:0}
+.adm3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.adm3 .btn{margin:0;font-size:13px;padding:10px 4px;line-height:1.3}
+.btn.lbl{display:block;text-align:center;cursor:pointer}
 .toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:20;opacity:0;transition:.3s;pointer-events:none}
 .toast.show{opacity:1}
 </style>
@@ -90,17 +117,17 @@ nav button i{font-style:normal;font-size:22px}nav button.on{color:var(--primary)
 <body>
 
 <header>
-  <div class="logo">Tex<span>makon</span></div>
-  <button class="cartbtn" onclick="openCart()">🛒<span class="badge" id="cartCount" style="display:none">0</span></button>
+  <div class="logo" id="logo"><b class="lt">Tex<span>makon</span></b></div>
+  <button class="cartbtn" onclick="openCart()" aria-label="Savat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12H4.8L6 8Z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><span class="badge" id="cartCount" style="display:none">0</span></button>
 </header>
 
 <main id="view"></main>
 
 <nav>
-  <button data-t="home" class="on"><i>🏠</i>Asosiy</button>
-  <button data-t="catalog"><i>🗂️</i>Katalog</button>
-  <button data-t="orders"><i>📦</i>Buyurtmalarim</button>
-  <button data-t="profile"><i>👤</i>Kabinet</button>
+  <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>Asosiy</button>
+  <button data-t="catalog"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Katalog</button>
+  <button data-t="orders"><svg viewBox="0 0 24 24"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3Z"/><path d="M3.5 7.5 12 12l8.5-4.5"/><path d="M12 12v9"/></svg>Buyurtmalarim</button>
+  <button data-t="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-3.7 3.7-6 7.5-6s6.9 2.3 7.5 6"/></svg>Kabinet</button>
 </nav>
 
 <div class="sheet" id="sheet"></div>
@@ -159,6 +186,7 @@ let profile = load("tx_profile", {
   name: [tgUser?.first_name, tgUser?.last_name].filter(Boolean).join(" "),
   phone: "", address: ""
 });
+let SITE = load("tx_site", {logo:"",banners:[],cats:{}});
 let tab = "home", cat = null, q = "";
 
 const money = n => n.toLocaleString("ru-RU").replace(/,/g," ") + " so'm";
@@ -180,7 +208,15 @@ const hasVars = p => (p.variants||[]).length>0;
 const vAvail = v => v.stock==null || v.stock>0;
 const vPrice = (p,v) => (v&&v.price)||p.price;
 const valsOf = (p,n) => [...new Set(p.variants.map(v=>v[n]).filter(x=>x!==""))];
-function mainImg(p){ return p.img || (hasVars(p) && Object.values(p.o1imgs||{})[0]) || ""; }
+function mainImg(p){ return p.img || (p.xi && (p.xi[2]||p.xi[3])) || (hasVars(p) && Object.values(p.o1imgs||{})[0]) || ""; }
+function galleryOf(p, color){
+  const a = []; if(color) a.push(color);
+  [p.img, p.xi&&p.xi[2], p.xi&&p.xi[3]].forEach(u=>{ if(u && !a.includes(u)) a.push(u); });
+  return a;
+}
+const catEmoji = n => (SITE.cats[n] && SITE.cats[n].emoji) || (CATEGORIES.find(x=>x.name===n)||{}).emoji || "📦";
+const catIco = n => (SITE.cats[n] && SITE.cats[n].img) ? `<img src="${escA(SITE.cats[n].img)}" alt="">` : catEmoji(n);
+function renderHeader(){ $("#logo").innerHTML = (SITE.logo ? `<img class="logoimg" src="${escA(SITE.logo)}" alt="">` : "") + `<b class="lt">Tex<span>makon</span></b>`; }
 function priceInfo(p){
   if(!hasVars(p)) return {price:p.price, from:false};
   const av = p.variants.filter(vAvail), list = (av.length?av:p.variants).map(v=>vPrice(p,v));
@@ -212,11 +248,29 @@ function card(p){
 }
 
 /* ---------- Bo'limlar ---------- */
+function bannerHtml(){
+  const b = SITE.banners || [];
+  if(!b.length) return `<div class="banner"><h2>${SHOP_NAME}</h2><p>Elektronika va trenddagi mahsulotlar. Tez yetkazib berish!</p></div>`;
+  return `<div class="bn"><div class="bnt" id="bn" onscroll="bnDots()" ontouchstart="bnHold=Date.now()">${b.map(x=>`<div><img src="${escA(x.url)}" alt=""></div>`).join("")}</div>`
+    + (b.length>1 ? `<div class="bdots" id="bdots">${b.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>` : "") + `</div>`;
+}
+let bnHold = 0;
+function bnDots(){
+  const g = $("#bn"), d = $("#bdots"); if(!g || !d) return;
+  const i = Math.round(g.scrollLeft / g.clientWidth);
+  [...d.children].forEach((el,k)=>el.classList.toggle("on", k===i));
+}
+setInterval(()=>{
+  const g = $("#bn");
+  if(!g || g.children.length<2 || tab!=="home" || Date.now()-bnHold<6000 || $("#sheet").classList.contains("open")) return;
+  const i = (Math.round(g.scrollLeft / g.clientWidth) + 1) % g.children.length;
+  g.scrollTo({left: i*g.clientWidth, behavior:"smooth"});
+}, 4000);
 function renderHome(){
   const news = PRODUCTS.slice(-4).reverse(), sale = PRODUCTS.filter(p=>p.old).slice(0,4);
   return `
   <input class="search" placeholder="🔍 Mahsulot qidirish" readonly onclick="cat=null;q='';go('catalog');setTimeout(()=>$('#cs')&&$('#cs').focus(),50)">
-  <div class="banner"><h2>${SHOP_NAME}</h2><p>Elektronika va trenddagi mahsulotlar. Tez yetkazib berish!</p></div>
+  ${bannerHtml()}
   <h3>🔥 Chegirmalar</h3><div class="grid">${sale.map(card).join("")}</div>
   <h3>🆕 Yangi mahsulotlar</h3><div class="grid">${news.map(card).join("")}</div>`;
 }
@@ -233,12 +287,12 @@ function catBody(){
   }
   if(cat){
     const c = CATEGORIES.find(c=>c.name===cat);
-    return `<div class="top"><button class="back" onclick="cat=null;render()">←</button><b>${c?c.emoji:""} ${cat}</b></div>`
+    return `<div class="top"><button class="back" onclick="cat=null;render()">←</button><b>${catEmoji(cat)} ${cat}</b></div>`
       + gridOf(PRODUCTS.filter(inCat), "Bu bo'limda hozircha mahsulot yo'q");
   }
   return CATEGORIES.filter(c=>PRODUCTS.some(p=>inCatName(p,c.name))).map(c=>`
     <div class="crow" onclick="cat='${c.name.replace(/'/g,"\\'")}';render()">
-      <div class="cico">${c.emoji}</div>
+      <div class="cico">${catIco(c.name)}</div>
       <div class="cname ${c.hot?"hot":""}">${c.name}</div>
       <div class="chev">›</div>
     </div>`).join("");
@@ -312,12 +366,22 @@ function renderProduct(id){
       }).join("") + `</div>`;
     });
   }
+  const gl = galleryOf(p, hv ? (p.o1imgs||{})[sel.o1] : "");
+  const gal = gl.length
+    ? `<div class="gal" id="gal" onscroll="galDots()">${gl.map(u=>`<div><img src="${escA(imgSrc(u))}" alt=""></div>`).join("")}</div>`
+      + (gl.length>1 ? `<div class="dots" id="gdots">${gl.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>` : "")
+    : `<div class="img" style="height:260px;font-size:100px">${p.emoji}</div>`;
   openSheet(`<div class="top"><button class="back" onclick="closeSheet()">←</button><b>${p.name}</b></div>
-    <div class="img" style="height:260px;font-size:100px">${im?`<img src="${escA(imgSrc(im))}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px">`:p.emoji}</div>
+    ${gal}
     <div class="price" style="font-size:22px">${money(price)}${showOld?`<span class="old">${money(p.old)}</span>`:""}</div>
     ${opts}
     <p style="color:var(--muted);line-height:1.5">${p.desc}</p>
     ${dead?`<button class="btn" disabled>Mavjud emas</button>`:`<button class="btn" onclick="addSel(${id})">Savatga qo'shish</button>`}`);
+}
+function galDots(){
+  const g = $("#gal"), d = $("#gdots"); if(!g || !d) return;
+  const i = Math.round(g.scrollLeft / g.clientWidth);
+  [...d.children].forEach((el,k)=>el.classList.toggle("on", k===i));
 }
 function addSel(id){ const p=byId(id); const key = hasVars(p) ? id+":"+curVar(p).id : String(id); add(key); closeSheet(); }
 function add(key){
@@ -401,7 +465,7 @@ function parseCSV(t){
   if(f!==""||row.length){ row.push(f); rows.push(row); }
   return rows;
 }
-const emojiOf = c => (CATEGORIES.find(x=>x.name===c)||{}).emoji || "📦";
+const emojiOf = c => catEmoji(c);
 function ensureCats(list){
   list.forEach(p=>{ if(!CATEGORIES.some(c=>c.name===p.cat)) CATEGORIES.push({name:p.cat, emoji:"📦"}); p.emoji = emojiOf(p.cat); });
 }
@@ -417,6 +481,14 @@ function parseSheet(t){
     list.push({id, name, cat:(r[1]||"").trim()||"Boshqa", price, old:old>price?old:0, emoji:"📦", img:(r[4]||"").trim(), desc:(r[5]||"").trim(), order:list.length});
   });
   return list;
+}
+async function loadSite(){
+  try{
+    const r = await fetch(ORDER_URL + "/site"); if(!r.ok) return;
+    const d = await r.json(); if(!d.ok) return;
+    SITE = {logo:d.logo||"", banners:d.banners||[], cats:d.cats||{}}; save("tx_site", SITE);
+    renderHeader(); ensureCats(PRODUCTS); render();
+  }catch{}
 }
 function pruneCart(){ Object.keys(cart).forEach(k=>{ if(!lineOf(k)) delete cart[k]; }); saveCart(); }
 async function loadProducts(){
@@ -450,7 +522,7 @@ async function api(path, body){
     return d;
   }catch{ return {ok:false, error:"net"}; }
 }
-const apiErr = d => d.error==="auth" ? "Ilovani yopib, qayta oching" : d.error==="forbidden" ? "Sizda ruxsat yo'q" : d.error==="nodb" ? "Baza ulanmagan" : d.error==="net" ? "Internet yo'q" : d.error==="image" ? "Rasm noto'g'ri" : "Xatolik: " + (d.error||"noma'lum");
+const apiErr = d => d.error==="auth" ? "Ilovani yopib, qayta oching" : d.error==="forbidden" ? "Sizda ruxsat yo'q" : d.error==="nodb" ? "Baza ulanmagan" : d.error==="net" ? "Internet yo'q" : d.error==="image" ? "Rasm noto'g'ri yoki juda katta" : "Xatolik: " + (d.error||"noma'lum");
 const adminTop = t => `<div class="top"><button class="back" onclick="closeSheet()">←</button><b>${t}</b></div>`;
 function ask(msg, yes){ if(tg?.showConfirm) tg.showConfirm(msg, ok=>{ if(ok) yes(); }); else if(confirm(msg)) yes(); }
 
@@ -478,6 +550,11 @@ function renderAdmin(){
       <div class="stat"><b>${adminList.filter(p=>p.hidden).length}</b><span>Yashirin</span></div>
     </div>
     ${lines.length?`<div class="stat" style="margin-bottom:12px;text-align:left"><span>Ombor sotuv narxida</span><b>${money(saleVal)}</b><span>Xarid narxida: ${money(costVal)} · Ustama: ${money(saleVal-costVal)}</span></div>`:""}
+    <div class="adm3">
+      <button class="btn sec" onclick="openBanners()">🖼️<br>Bannerlar</button>
+      <button class="btn sec" onclick="openLogo()">🏷️<br>Logo</button>
+      <button class="btn sec" onclick="openCatAdmin()">🗂️<br>Bo'limlar</button>
+    </div>
     <button class="btn" onclick="editProduct(0)">＋ Mahsulot qo'shish</button>
     <input class="search" style="margin-top:12px" placeholder="🔍 Mahsulot qidirish" value="${escA(adminQ)}" oninput="adminQ=this.value;adminRows()">
     <div id="adminRows"></div>`);
@@ -495,38 +572,48 @@ function adminRows(){
     </div>`).join("") : `<div class="empty"><div>📦</div>${adminList.length?"Hech narsa topilmadi":"Hozircha mahsulot yo'q. «＋ Mahsulot qo'shish» ni bosing."}</div>`;
 }
 
-function fileToDataURL(file, max=800){
+function fileToDataURL(file, max=800, png=false){
   return new Promise((res,rej)=>{
     const img = new Image(), url = URL.createObjectURL(file);
     img.onload = ()=>{
       const k = Math.min(1, max/Math.max(img.width, img.height));
       const w = Math.round(img.width*k), h = Math.round(img.height*k);
       const c = document.createElement("canvas"); c.width = w; c.height = h;
-      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0,0,w,h); x.drawImage(img,0,0,w,h);
-      URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.82));
+      const x = c.getContext("2d"); if(!png){ x.fillStyle = "#fff"; x.fillRect(0,0,w,h); } x.drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url); res(png ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.85));
     };
     img.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error("img")); };
     img.src = url;
   });
 }
-async function pickPhoto(inp){
+let adminMain = "", adminX = {2:"",3:""}, pendingX = {};
+function renderSlots(){
+  const cur = {1: pendingImage || adminMain, 2: adminX[2], 3: adminX[3]};
+  $("#pslots").innerHTML = [1,2,3].map(n=>`<label class="pslot">${cur[n]?`<img src="${escA(cur[n])}">`:"📷<br>"+n+"-rasm"}
+    ${n>1 && cur[n]?`<button class="x" onclick="event.preventDefault();event.stopPropagation();delSlot(${n})">✕</button>`:""}
+    <input type="file" accept="image/*" style="display:none" onchange="pickSlot(${n},this)"></label>`).join("");
+}
+async function pickSlot(n, inp){
   const f = inp.files && inp.files[0]; if(!f) return;
   try{
-    pendingImage = await fileToDataURL(f);
-    $("#pvBox").innerHTML = `<img src="${pendingImage}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px">`;
+    const d = await fileToDataURL(f);
+    if(n===1) pendingImage = d; else { pendingX[n] = d; adminX[n] = d; }
+    renderSlots();
   }catch{ toast("Rasmni o'qib bo'lmadi"); }
 }
+function delSlot(n){ pendingX[n] = "del"; adminX[n] = ""; renderSlots(); }
 function catChange(sel){ $("#fCatNew").style.display = sel.value==="__new" ? "block" : "none"; }
 
 function editProduct(id){
   const p = adminList.find(x=>x.id===id) || {name:"",cat:"",price:"",old:"",cost:"",stock:null,desc:"",img:"",hidden:0,variants:[],o1imgs:{},o1name:"",o2name:""};
   pendingImage = null; adminO1New = {}; adminO1 = {...(p.o1imgs||{})};
+  adminMain = p.img || ""; adminX = {2:(p.xi&&p.xi[2])||"", 3:(p.xi&&p.xi[3])||""}; pendingX = {};
   adminVars = (p.variants||[]).map(v=>({id:v.id,o1:v.o1,o2:v.o2,price:v.price,stock:v.stock}));
   const virtual = ["Yangi yil chegirmalari","Trenddagi mahsulotlar"];
   const cats = [...new Set([...CATEGORIES.map(c=>c.name).filter(n=>!virtual.includes(n)), ...adminList.map(x=>x.cat).filter(Boolean)])];
   openSheet(`<div class="top"><button class="back" onclick="renderAdmin()">←</button><b>${id?"Tahrirlash":"Yangi mahsulot"}</b></div>
-    <label class="photo"><div class="img" id="pvBox">${p.img?`<img src="${escA(p.img)}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px">`:"📷 Rasm tanlash"}</div>
-      <input id="fPhoto" type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)"></label>
+    <div class="optname" style="margin-top:0">Mahsulot rasmlari (3 tagacha). 1-rasm asosiy.</div>
+    <div class="pslots" id="pslots"></div>
     <label class="field"><span>Nomi *</span><input id="fName" value="${escA(p.name)}" placeholder="Masalan: USB-C kabel 60W"></label>
     <label class="field"><span>Bo'lim</span><select id="fCat" onchange="catChange(this)">
       <option value="">— tanlang —</option>
@@ -553,7 +640,7 @@ function editProduct(id){
     <label class="chk"><input type="checkbox" id="fHidden" ${p.hidden?"checked":""}> Ilovada yashirish</label>
     <button class="btn" id="fSave" onclick="saveProduct(${id})">Saqlash</button>
     ${id?`<button class="btn danger" onclick="deleteProduct(${id})">O'chirish</button>`:""}`);
-  renderVars();
+  renderSlots(); renderVars();
 }
 const o1Labels = () => [...new Set(adminVars.map(v=>(v.o1||"").trim()).filter(Boolean))];
 function renderVars(){
@@ -598,7 +685,8 @@ async function saveProduct(id){
   const optimgs = {}; o1Labels().forEach(l=>{ if(adminO1New[l]) optimgs[l] = adminO1New[l]; else if(adminO1[l]) optimgs[l] = "keep"; });
   const stockTxt = $("#fStock").value.trim();
   const btn = $("#fSave"); btn.disabled = true; btn.textContent = "Saqlanmoqda...";
-  const d = await api("/admin", {action:"save", image: pendingImage, optimgs, product:{
+  const extra = {}; [2,3].forEach(n=>{ if(pendingX[n]) extra[n] = pendingX[n]; else if(adminX[n]) extra[n] = "keep"; });
+  const d = await api("/admin", {action:"save", image: pendingImage, extra, optimgs, product:{
     id, name, cat, price:price2, old:numOf($("#fOld").value), cost:numOf($("#fCost").value),
     o1name:$("#fO1n").value.trim(), o2name:$("#fO2n").value.trim(), variants,
     stock: stockTxt==="" ? null : numOf(stockTxt), desc:$("#fDesc").value.trim(), hidden:$("#fHidden").checked
@@ -607,6 +695,81 @@ async function saveProduct(id){
   toast("Saqlandi ✅");
   await refreshAdmin(); loadProducts();
 }
+const subTop = t => `<div class="top"><button class="back" onclick="renderAdmin()">←</button><b>${t}</b></div>`;
+
+function openBanners(){
+  const b = SITE.banners || [];
+  openSheet(subTop("🖼️ Bannerlar") + `<div class="vbox"><div class="hint">Bosh sahifada ketma-ket o'zi almashib turadi. Eng ko'pi bilan 10 ta. Eng yaxshi o'lcham: 1200×500 piksel (keng rasm). Rasmlar 3-4 soniyada almashadi.</div></div>`
+    + b.map((x,i)=>`<div class="arow" style="cursor:default"><div class="th" style="width:110px;height:46px"><img src="${escA(x.url)}"></div>
+      <div class="grow"><b style="font-size:14px">Banner ${i+1}</b></div>
+      <button class="btn danger sm" style="width:auto;margin:0;padding:8px 12px" onclick="delBanner(${x.slot})">O'chirish</button></div>`).join("")
+    + (b.length<10 ? `<label class="btn lbl">＋ Banner qo'shish<input type="file" accept="image/*" style="display:none" onchange="addBanner(this)"></label>` : `<div class="empty">10 ta banner to'ldi</div>`));
+}
+async function addBanner(inp){
+  const f = inp.files && inp.files[0]; if(!f) return;
+  toast("Yuklanmoqda...");
+  let img; try{ img = await fileToDataURL(f, 1400); }catch{ toast("Rasmni o'qib bo'lmadi"); return; }
+  const d = await api("/admin", {action:"banner_add", image: img});
+  if(!d.ok){ toast(d.error==="full" ? "10 ta banner to'lgan" : apiErr(d)); return; }
+  toast("Qo'shildi ✅"); await loadSite(); openBanners();
+}
+function delBanner(slot){
+  ask("Bu bannerni o'chirasizmi?", async ()=>{
+    const d = await api("/admin", {action:"banner_del", slot});
+    if(!d.ok){ toast(apiErr(d)); return; }
+    await loadSite(); openBanners();
+  });
+}
+
+function openLogo(){
+  openSheet(subTop("🏷️ Logo") + `<div class="vbox"><div class="hint">Logo yuqorida «Texmakon» yozuvining oldida chiqadi. Kvadrat va shaffof (PNG) fon eng yaxshi.</div></div>
+    <div class="img" style="height:140px;background:var(--card)">${SITE.logo?`<img src="${escA(SITE.logo)}" style="max-width:80%;max-height:80%;object-fit:contain">`:"Logo yo'q"}</div>
+    <label class="btn lbl">${SITE.logo?"Logoni almashtirish":"＋ Logo yuklash"}<input type="file" accept="image/*" style="display:none" onchange="setLogo(this)"></label>
+    ${SITE.logo?`<button class="btn danger" onclick="delLogo()">Logoni olib tashlash</button>`:""}`);
+}
+async function setLogo(inp){
+  const f = inp.files && inp.files[0]; if(!f) return;
+  toast("Yuklanmoqda...");
+  let img; try{ img = await fileToDataURL(f, 320, true); }catch{ toast("Rasmni o'qib bo'lmadi"); return; }
+  const d = await api("/admin", {action:"logo_set", image: img});
+  if(!d.ok){ toast(apiErr(d)); return; }
+  toast("Saqlandi ✅"); await loadSite(); openLogo();
+}
+function delLogo(){
+  ask("Logoni olib tashlaysizmi?", async ()=>{
+    const d = await api("/admin", {action:"logo_del"});
+    if(!d.ok){ toast(apiErr(d)); return; }
+    await loadSite(); openLogo();
+  });
+}
+
+let adminCatNames = [], catImg = null;
+function openCatAdmin(){
+  adminCatNames = [...new Set([...CATEGORIES.map(c=>c.name), ...adminList.map(x=>x.cat).filter(Boolean)])];
+  openSheet(subTop("🗂️ Bo'limlar") + `<div class="vbox"><div class="hint">Bo'limni bosing, unga rasm yoki emoji qo'ying. Rasm bo'lsa rasm, bo'lmasa emoji ko'rinadi.</div></div>`
+    + adminCatNames.map((n,i)=>`<div class="arow" onclick="editCat(${i})"><div class="th">${catIco(n)}</div><div class="grow"><div style="font-size:14px">${escA(n)}</div></div><span class="chev">›</span></div>`).join(""));
+}
+function editCat(i){
+  const name = adminCatNames[i], cur = SITE.cats[name] || {}; catImg = null;
+  openSheet(`<div class="top"><button class="back" onclick="openCatAdmin()">←</button><b>${escA(name)}</b></div>
+    <label class="photo"><div class="img" id="cPv" style="height:150px">${cur.img?`<img src="${escA(cur.img)}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px">`:"📷 Rasm tanlash"}</div>
+      <input type="file" accept="image/*" style="display:none" onchange="pickCatPhoto(this)"></label>
+    <label class="field"><span>Emoji (rasm bo'lmasa shu ko'rinadi)</span><input id="cEmoji" maxlength="8" value="${escA(catEmoji(name))}"></label>
+    <button class="btn" onclick="saveCat(${i},false)">Saqlash</button>
+    ${cur.img?`<button class="btn danger" onclick="saveCat(${i},true)">Rasmni olib tashlash</button>`:""}`);
+}
+async function pickCatPhoto(inp){
+  const f = inp.files && inp.files[0]; if(!f) return;
+  try{ catImg = await fileToDataURL(f, 400); $("#cPv").innerHTML = `<img src="${catImg}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px">`; }
+  catch{ toast("Rasmni o'qib bo'lmadi"); }
+}
+async function saveCat(i, clear){
+  const name = adminCatNames[i];
+  const d = await api("/admin", {action:"cat_set", name, emoji:$("#cEmoji").value.trim(), image: clear?null:catImg, clear});
+  if(!d.ok){ toast(apiErr(d)); return; }
+  toast("Saqlandi ✅"); await loadSite(); openCatAdmin();
+}
+
 function deleteProduct(id){
   ask("Bu mahsulotni o'chirasizmi?", async ()=>{
     const d = await api("/admin", {action:"delete", id});
@@ -615,7 +778,7 @@ function deleteProduct(id){
   });
 }
 
-ensureCats(PRODUCTS); pruneCart(); render(); loadProducts();
+renderHeader(); ensureCats(PRODUCTS); pruneCart(); render(); loadProducts(); loadSite();
 </script>
 </body>
 </html>
