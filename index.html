@@ -186,7 +186,9 @@ let profile = load("tx_profile", {
   name: [tgUser?.first_name, tgUser?.last_name].filter(Boolean).join(" "),
   phone: "", address: ""
 });
-let SITE = load("tx_site", {logo:"",banners:[],cats:{}});
+let SITE = load("tx_site", {logo:"",banners:[],cats:{},hidden:[]});
+const isHid = n => (SITE.hidden||[]).includes(n);
+const VIRTUAL = ["Yangi yil chegirmalari","Trenddagi mahsulotlar"];
 let tab = "home", cat = null, q = "";
 
 const money = n => n.toLocaleString("ru-RU").replace(/,/g," ") + " so'm";
@@ -290,7 +292,7 @@ function catBody(){
     return `<div class="top"><button class="back" onclick="cat=null;render()">←</button><b>${catEmoji(cat)} ${cat}</b></div>`
       + gridOf(PRODUCTS.filter(inCat), "Bu bo'limda hozircha mahsulot yo'q");
   }
-  return CATEGORIES.filter(c=>PRODUCTS.some(p=>inCatName(p,c.name))).map(c=>`
+  return CATEGORIES.filter(c=>!isHid(c.name) && PRODUCTS.some(p=>inCatName(p,c.name))).map(c=>`
     <div class="crow" onclick="cat='${c.name.replace(/'/g,"\\'")}';render()">
       <div class="cico">${catIco(c.name)}</div>
       <div class="cname ${c.hot?"hot":""}">${c.name}</div>
@@ -486,7 +488,7 @@ async function loadSite(){
   try{
     const r = await fetch(ORDER_URL + "/site"); if(!r.ok) return;
     const d = await r.json(); if(!d.ok) return;
-    SITE = {logo:d.logo||"", banners:d.banners||[], cats:d.cats||{}}; save("tx_site", SITE);
+    SITE = {logo:d.logo||"", banners:d.banners||[], cats:d.cats||{}, hidden:d.hidden||[]}; save("tx_site", SITE);
     renderHeader(); ensureCats(PRODUCTS); render();
   }catch{}
 }
@@ -609,8 +611,7 @@ function editProduct(id){
   pendingImage = null; adminO1New = {}; adminO1 = {...(p.o1imgs||{})};
   adminMain = p.img || ""; adminX = {2:(p.xi&&p.xi[2])||"", 3:(p.xi&&p.xi[3])||""}; pendingX = {};
   adminVars = (p.variants||[]).map(v=>({id:v.id,o1:v.o1,o2:v.o2,price:v.price,stock:v.stock}));
-  const virtual = ["Yangi yil chegirmalari","Trenddagi mahsulotlar"];
-  const cats = [...new Set([...CATEGORIES.map(c=>c.name).filter(n=>!virtual.includes(n)), ...adminList.map(x=>x.cat).filter(Boolean)])];
+  const cats = [...new Set([...CATEGORIES.map(c=>c.name).filter(n=>!VIRTUAL.includes(n)), ...adminList.map(x=>x.cat).filter(Boolean)])].filter(n=>!isHid(n) || n===p.cat);
   openSheet(`<div class="top"><button class="back" onclick="renderAdmin()">←</button><b>${id?"Tahrirlash":"Yangi mahsulot"}</b></div>
     <div class="optname" style="margin-top:0">Mahsulot rasmlari (3 tagacha). 1-rasm asosiy.</div>
     <div class="pslots" id="pslots"></div>
@@ -747,27 +748,46 @@ let adminCatNames = [], catImg = null;
 function openCatAdmin(){
   adminCatNames = [...new Set([...CATEGORIES.map(c=>c.name), ...adminList.map(x=>x.cat).filter(Boolean)])];
   openSheet(subTop("🗂️ Bo'limlar") + `<div class="vbox"><div class="hint">Bo'limni bosing, unga rasm yoki emoji qo'ying. Rasm bo'lsa rasm, bo'lmasa emoji ko'rinadi.</div></div>`
-    + adminCatNames.map((n,i)=>`<div class="arow" onclick="editCat(${i})"><div class="th">${catIco(n)}</div><div class="grow"><div style="font-size:14px">${escA(n)}</div></div><span class="chev">›</span></div>`).join(""));
+    + adminCatNames.map((n,i)=>`<div class="arow ${isHid(n)?"hid":""}" onclick="editCat(${i})"><div class="th">${catIco(n)}</div><div class="grow"><div style="font-size:14px">${escA(n)}</div>${isHid(n)?`<div class="meta">yashirin</div>`:""}</div><span class="chev">›</span></div>`).join(""));
 }
 function editCat(i){
   const name = adminCatNames[i], cur = SITE.cats[name] || {}; catImg = null;
   openSheet(`<div class="top"><button class="back" onclick="openCatAdmin()">←</button><b>${escA(name)}</b></div>
     <label class="photo"><div class="img" id="cPv" style="height:150px">${cur.img?`<img src="${escA(cur.img)}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px">`:"📷 Rasm tanlash"}</div>
       <input type="file" accept="image/*" style="display:none" onchange="pickCatPhoto(this)"></label>
+    <label class="field"><span>Bo'lim nomi${VIRTUAL.includes(name)?" (bu bo'limning nomini o'zgartirib bo'lmaydi)":""}</span><input id="cName" maxlength="60" value="${escA(name)}" ${VIRTUAL.includes(name)?"readonly":""}></label>
     <label class="field"><span>Emoji (rasm bo'lmasa shu ko'rinadi)</span><input id="cEmoji" maxlength="8" value="${escA(catEmoji(name))}"></label>
     <button class="btn" onclick="saveCat(${i},false)">Saqlash</button>
-    ${cur.img?`<button class="btn danger" onclick="saveCat(${i},true)">Rasmni olib tashlash</button>`:""}`);
+    ${cur.img?`<button class="btn sec" onclick="saveCat(${i},true)">Rasmni olib tashlash</button>`:""}
+    <button class="btn danger" onclick="hideCat(${i})">${isHid(name)?"Katalogda qayta ko'rsatish":"Katalogdan o'chirish"}</button>`);
 }
 async function pickCatPhoto(inp){
   const f = inp.files && inp.files[0]; if(!f) return;
   try{ catImg = await fileToDataURL(f, 400); $("#cPv").innerHTML = `<img src="${catImg}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px">`; }
   catch{ toast("Rasmni o'qib bo'lmadi"); }
 }
+async function afterCatChange(){
+  const l = await api("/admin", {action:"list"}); if(l.ok) adminList = l.products;
+  await loadSite(); loadProducts();
+}
 async function saveCat(i, clear){
-  const name = adminCatNames[i];
+  const old = adminCatNames[i];
+  const name = ($("#cName").value.trim() || old);
+  if(name!==old){
+    const r = await api("/admin", {action:"cat_rename", from:old, to:name});
+    if(!r.ok){ toast(apiErr(r)); return; }
+  }
   const d = await api("/admin", {action:"cat_set", name, emoji:$("#cEmoji").value.trim(), image: clear?null:catImg, clear});
   if(!d.ok){ toast(apiErr(d)); return; }
-  toast("Saqlandi ✅"); await loadSite(); openCatAdmin();
+  toast("Saqlandi ✅"); await afterCatChange(); openCatAdmin();
+}
+function hideCat(i){
+  const name = adminCatNames[i], hide = !isHid(name);
+  ask(hide ? "«"+name+"» bo'limi katalogdan o'chiriladi. Mahsulotlar o'chmaydi. Davom etasizmi?" : "Bo'limni katalogda qayta ko'rsatamizmi?", async ()=>{
+    const d = await api("/admin", {action:"cat_hide", name, hide});
+    if(!d.ok){ toast(apiErr(d)); return; }
+    toast(hide?"O'chirildi":"Qaytarildi"); await afterCatChange(); openCatAdmin();
+  });
 }
 
 function deleteProduct(id){
